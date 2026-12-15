@@ -388,7 +388,7 @@ This project demonstrates practical experience with:
 
 Cloud | DevOps | Full-Stack Development
 
-GitHub: https://github.com/YOUR_USERNAME
+GitHub: https://github.com/sambit-8490
 
 ---
 
