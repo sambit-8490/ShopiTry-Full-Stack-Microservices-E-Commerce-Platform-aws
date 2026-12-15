@@ -1,151 +1,396 @@
-# ShopiTry: Full-Stack Microservices E-Commerce Ecosystem
+ 
+# 🛒 ShopiTry – Full-Stack Microservices E-Commerce Ecosystem
 
-Welcome to **ShopiTry**—a production-ready, decoupled microservices e-commerce platform built using Node.js, MongoDB Atlas, AWS deployment primitives, and two distinct React single-page applications (`storefront` and `admin-dashboard`).
+![Node.js](https://img.shields.io/badge/Node.js-20.x-green?logo=node.js)
+![React](https://img.shields.io/badge/React-18-blue?logo=react)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-green?logo=mongodb)
+![AWS](https://img.shields.io/badge/AWS-Cloud-orange?logo=amazonaws)
+![Microservices](https://img.shields.io/badge/Architecture-Microservices-blueviolet)
+![JWT](https://img.shields.io/badge/Auth-JWT-black?logo=jsonwebtokens)
 
----
+## 📌 Project Overview
 
-## 📖 About the Application
+**ShopiTry** is a full-stack, microservices-based e-commerce platform built using React, Node.js, Express.js, MongoDB Atlas, and AWS services.
 
-**ShopiTry** is designed around a modern **Database-per-Service** and **Decoupled API Gateway** architecture. It simulates an enterprise e-commerce platform where microservices communicate over HTTP/REST APIs, authenticate using JSON Web Tokens (JWT), enforce fine-grained Role-Based Access Control (RBAC), and integrate serverless AWS primitives (AWS Lambda, S3, CloudFront).
+The project demonstrates a modern enterprise-style e-commerce architecture where application functionality is divided into independent microservices.
 
-### Sub-Brands & Ecosystem Components:
-- **`ShopiTry Storefront`**: Customer-facing React SPA offering a sleek glassmorphic UI, real-time product filtering, interactive quick-specs modals, a slide-in shopping cart drawer, multi-step checkout pipeline, customer authentication, order history tracking, and a live microservices cluster telemetry monitor.
-- **`ShopiTry Admin`**: Operations & Analytics React SPA allowing platform administrators to view real-time revenue KPIs, manage product SKUs (CRUD), control order state machine transitions (`PENDING` -> `PAID` -> `PROCESSING` -> `SHIPPED` -> `DELIVERED`), and monitor backend cluster health.
-- **`ShopiTry Gateway`**: Central API Gateway handling user authentication, session security, CORS, rate-limiting, and reverse-proxying request traffic to upstream microservices.
+It consists of two separate React applications:
 
----
+- **Customer Storefront:** An online shopping interface for browsing products, managing shopping carts, checking out, and tracking orders.
+- **Admin Dashboard:** An administrative interface for managing products, processing orders, monitoring revenue, and viewing backend service health.
 
-## 💻 Tech Stack
+The backend uses a centralized API Gateway, JWT authentication, Role-Based Access Control (RBAC), and independent service responsibilities.
 
-### Frontend Architecture
-- **Framework**: React 18 + Vite (SPA)
-- **Styling**: Modern Vanilla CSS Design System with Glassmorphism, Dark Ambient Gradients, and CSS Custom Properties.
-- **Icons**: Lucide React (`lucide-react`)
-- **Hosting Target**: AWS S3 Static Website Hosting + AWS CloudFront CDN
+The deployment architecture uses AWS S3, CloudFront, EC2, and Lambda.
 
-### Backend Microservices
-- **Runtime**: Node.js 20.x
-- **Framework**: Express.js
-- **Authentication & Security**: JSON Web Token (`jsonwebtoken`), Role-Based Access Control (RBAC), CORS (`cors`), Rate Limiting (`express-rate-limit`).
-- **Database**: MongoDB Atlas (`edublitz` cluster) with Mongoose ORM.
-- **Serverless Primitives**: AWS Lambda compatible handler signatures (`exports.handler`) with local HTTP Express wrappers for local development.
+## 🎯 Key Features
 
-### Infrastructure & Deployment Primitives
-- **AWS S3 & CloudFront**: Hosting & CDN distribution for both React SPAs (`storefront` and `admin-dashboard`).
-- **AWS EC2 / VM Instances**: Hosting for long-running Node.js microservices (`gateway-service`, `catalog-service`, `cart-service`, `order-service`).
-- **AWS Lambda**: Hosting for serverless event-driven functions (`payment-service` and `notification-service`).
-- **Process Manager**: PM2 for EC2 process resilience.
+### 🛍️ Customer Storefront
 
----
+- Modern responsive e-commerce interface.
+- Product browsing and filtering.
+- Product quick-view modal.
+- Interactive shopping cart drawer.
+- Multi-step checkout process.
+- Customer registration and authentication.
+- JWT-based session authentication.
+- Order history and tracking.
+- Backend service health monitoring.
 
-## 🏗️ Ecosystem Architecture
+### 🛠️ Admin Dashboard
+
+- Admin authentication and RBAC.
+- Revenue and sales analytics.
+- Product and SKU management.
+- Create, update, and delete products.
+- Order management and status updates.
+- Backend service monitoring.
+- Operational dashboard.
+
+### ⚙️ Backend Microservices
+
+- Centralized API Gateway.
+- JWT authentication and authorization.
+- Independent Catalog Service.
+- Shopping Cart Service.
+- Order Processing Service.
+- Payment Processing Service.
+- Notification Service.
+- HTTP/REST-based communication.
+- Service-specific database separation.
+
+## 🏗️ System Architecture
+
+![ShopiTry Architecture](images/shopitry-architecture.png)
 
 ```text
-                               ┌─────────────────────────────────────────┐
-                               │       AWS CloudFront / AWS S3           │
-                               │  ┌──────────────────┐ ┌───────────────┐ │
-                               │  │ShopiTry Storefront│ │ ShopiTry Admin│ │
-                               │  └────────┬─────────┘ └───────┬───────┘ │
-                               └───────────┼───────────────────┼─────────┘
-                                           │                   │
-                                           ▼                   ▼
-                               ┌─────────────────────────────────────────┐
-                               │     VM Server 1: Gateway Service        │
-                               │           (Port 5000 / JWT Auth)        │
-                               └───────────────────┬─────────────────────┘
-                                                   │
-         ┌───────────────────┬─────────────────────┼─────────────────────┬───────────────────┐
-         │                   │                     │                     │                   │
-         ▼                   ▼                     ▼                     ▼                   ▼
-┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐ ┌───────────────────┐ ┌───────────────────┐
-│  VM Server 2    │ │   VM Server 3   │ │   VM Server 4   │ │   AWS Lambda 1    │ │   AWS Lambda 2    │
-│ Catalog Service │ │  Cart Service   │ │  Order Service  │ │  Payment Service  │ │Notification Service│
-│   (Port 5001)   │ │   (Port 5002)   │ │   (Port 5003)   │ │    (Port 5004)    │ │    (Port 5005)    │
-└────────┬────────┘ └────────┬────────┘ └────────┬────────┘ └───────────────────┘ └───────────────────┘
-         │                   │                   │
-         ▼                   ▼                   ▼
-┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
-│                             MongoDB Atlas Cluster: edublitz                                      │
-│        (catalog_db)               (cart_db)                    (orders_db)                       │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+                    INTERNET USERS
+                          |
+               +----------+----------+
+               |                     |
+               v                     v
+        CUSTOMER STOREFRONT     ADMIN DASHBOARD
+            React SPA              React SPA
+               |                     |
+               +----------+----------+
+                          |
+                          v
+                  API GATEWAY
+                 Node.js / Express
+                   Port 5000
+                          |
+        +-----------------+------------------+
+        |                 |                  |
+        v                 v                  v
+   CATALOG SERVICE   CART SERVICE      ORDER SERVICE
+     Port 5001        Port 5002          Port 5003
+        |                 |                  |
+        +-----------------+------------------+
+                          |
+                   MongoDB Atlas
+              Service-specific databases
+
+        +----------------------+----------------------+
+        |                                             |
+        v                                             v
+  PAYMENT SERVICE                         NOTIFICATION SERVICE
+    AWS Lambda                                AWS Lambda
 ```
 
----
-
-## 📁 Repository Directory Structure
+### AWS Deployment Architecture
 
 ```text
-/
-├── README.md                   # System Architecture & Documentation
-├── DEPLOYMENT.md               # Production AWS Deployment Guide & Step-by-Step Commands
-├── start-all.js                # Root Node.js Cluster Orchestration Launcher
-├── cleanup-ports.js            # Port cleanup utility (Ports 5000-5005)
+                  AWS CLOUD
+                      |
+             +--------+--------+
+             |                 |
+             v                 v
+         AWS S3           AWS S3
+       Storefront        Admin SPA
+             |                 |
+             +--------+--------+
+                      |
+                 CloudFront
+                      |
+                      v
+                API GATEWAY
+                  EC2 / VM
+                      |
+          +-----------+-----------+
+          |           |           |
+          v           v           v
+       Catalog       Cart       Orders
+       Service      Service     Service
+          |           |           |
+          +-----------+-----------+
+                      |
+                MongoDB Atlas
+
+             AWS Lambda Functions
+                |          |
+                v          v
+             Payment   Notification
+```
+
+## 💻 Technology Stack
+
+### Frontend
+
+| Technology | Purpose |
+|---|---|
+| React 18 | Frontend development |
+| Vite | Development and build tooling |
+| Vanilla CSS | Responsive UI and styling |
+| Lucide React | Icons |
+| JavaScript | Frontend functionality |
+
+### Backend
+
+| Technology | Purpose |
+|---|---|
+| Node.js 20 | Backend runtime |
+| Express.js | REST API development |
+| MongoDB Atlas | Cloud database |
+| Mongoose | Database object modeling |
+| JWT | Authentication |
+| RBAC | Role-based authorization |
+| CORS | Cross-origin security |
+| Express Rate Limit | API rate limiting |
+
+### AWS & Deployment
+
+| AWS Service | Purpose |
+|---|---|
+| Amazon S3 | Frontend static hosting |
+| CloudFront | Content delivery network |
+| Amazon EC2 | Backend microservices hosting |
+| AWS Lambda | Serverless functions |
+| PM2 | Node.js process management |
+| MongoDB Atlas | Managed database hosting |
+
+## 📂 Repository Structure
+
+```text
+ShopiTry/
+│
+├── README.md
+├── DEPLOYMENT.md
+├── start-all.js
+├── cleanup-ports.js
+│
 ├── frontend/
-│   ├── storefront/             # Customer React SPA (Port 5173 dev)
-│   └── admin-dashboard/        # Admin Operations React SPA (Port 5174 dev)
+│   │
+│   ├── storefront/
+│   │   └── Customer React Application
+│   │
+│   └── admin-dashboard/
+│       └── Admin React Application
+│
 └── backend/
-    ├── gateway-service/        # Node.js API Gateway & Auth Engine (Port 5000)
-    ├── catalog-service/        # Product Catalog Microservice (Port 5001)
-    ├── cart-service/           # Cart & Session Microservice (Port 5002)
-    ├── order-service/          # Order Processing Microservice (Port 5003)
-    ├── payment-service/        # AWS Lambda 1 Payment Microservice (Port 5004)
-    └── notification-service/   # AWS Lambda 2 Notification Microservice (Port 5005)
+    │
+    ├── gateway-service/
+    │   └── API Gateway and Authentication
+    │
+    ├── catalog-service/
+    │   └── Product Management
+    │
+    ├── cart-service/
+    │   └── Shopping Cart Management
+    │
+    ├── order-service/
+    │   └── Order Processing
+    │
+    ├── payment-service/
+    │   └── Payment Processing
+    │
+    └── notification-service/
+        └── Order Notifications
 ```
 
----
+## 🔌 Microservices and Port Registry
 
-## 🔌 Service Port Registry & API Specifications
+| Service | Port | Responsibility |
+|---|---:|---|
+| Gateway | 5000 | API routing and authentication |
+| Catalog | 5001 | Product management |
+| Cart | 5002 | Shopping cart operations |
+| Order | 5003 | Order processing |
+| Payment | 5004 | Payment processing |
+| Notification | 5005 | Customer notifications |
 
-| Service Name | Type / Primitive | Port | Primary Endpoint | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| **Gateway Service** | VM Server 1 | `5000` | `/api/auth/*`, `/api/*` | Central reverse proxy, JWT Auth & RBAC |
-| **Catalog Service** | VM Server 2 | `5001` | `/api/catalog/products` | Product listings, categories, search & CRUD |
-| **Cart Service** | VM Server 3 | `5002` | `/api/cart` | Session shopping cart & tax/shipping calculation |
-| **Order Service** | VM Server 4 | `5003` | `/api/orders` | Checkout pipeline, order state machine |
-| **Payment Service** | AWS Lambda 1 | `5004` | `/api/payments/process` | Payment authorization & intent processing |
-| **Notification Service** | AWS Lambda 2 | `5005` | `/api/notifications/send` | Order email confirmations & SNS event alerts |
+*Ports 5004 and 5005 are local development HTTP wrapper ports. AWS Lambda does not require persistent listening ports when deployed.*
 
----
+## 🚀 Local Development Setup
 
-## 🚀 Quick Start Guide (Local Development)
+### Prerequisites
 
-### 1. Install Dependencies & Launch Backend Cluster
-Run the root launcher script to start all 6 microservices simultaneously:
+Install the following:
+
+- Node.js 20.x
+- npm
+- MongoDB Atlas account
+- Git
+- AWS CLI (for AWS deployment)
+
+### Step 1: Clone Repository
 
 ```bash
-# Launch all 6 microservices
+git clone https://github.com/YOUR_USERNAME/ShopiTry.git
+
+cd ShopiTry
+```
+
+### Step 2: Configure Environment Variables
+
+Create the required `.env` files for each backend service.
+
+Example:
+
+```env
+PORT=5000
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_secure_jwt_secret
+```
+
+Configure separate database connection strings and environment variables for services that require them.
+
+Never commit `.env` files or real credentials.
+
+### Step 3: Install Backend Dependencies
+
+Install dependencies for the root launcher and each microservice according to their respective `package.json` files.
+
+### Step 4: Start Backend Microservices
+
+```bash
 node start-all.js
 ```
 
-### 2. Launch Customer Storefront
-In a new terminal window:
+This launches the six local microservice processes.
+
+### Step 5: Start Customer Storefront
+
+Open another terminal:
+
 ```bash
 cd frontend/storefront
+
+npm install
+
 npm run dev
 ```
-Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-### 3. Launch Operations Admin Dashboard
-In another terminal window:
+Open:
+
+http://localhost:5173
+
+### Step 6: Start Admin Dashboard
+
+Open another terminal:
+
 ```bash
 cd frontend/admin-dashboard
+
+npm install
+
 npm run dev
 ```
-Open [http://localhost:5174](http://localhost:5174) in your browser.
+
+Open:
+
+http://localhost:5174
+
+## 📦 Order Processing Workflow
+
+ShopiTry demonstrates an order lifecycle:
+
+```text
+PENDING
+   |
+   v
+PAID
+   |
+   v
+PROCESSING
+   |
+   v
+SHIPPED
+   |
+   v
+DELIVERED
+```
+
+The Admin Dashboard allows authorized administrators to manage order status transitions.
+
+Payment processing should be connected to a real payment provider before handling real customer transactions.
+
+## ☁️ AWS Deployment
+
+The application is designed for deployment using:
+
+1. Build both React applications.
+2. Upload the generated frontend assets to separate S3 buckets.
+3. Configure CloudFront distributions.
+4. Deploy long-running Node.js services to EC2.
+5. Use PM2 to manage backend processes.
+6. Deploy payment and notification handlers to AWS Lambda.
+7. Configure environment variables and MongoDB Atlas connectivity.
+8. Configure DNS, HTTPS, IAM, logging, and monitoring.
+
+For detailed deployment instructions, see:
+
+[DEPLOYMENT.md](./DEPLOYMENT.md)
+
+## 🔐 Security Best Practices
+
+- Use JWT authentication and enforce server-side RBAC.
+- Store passwords using a secure password hashing algorithm.
+- Keep secrets in environment variables or AWS Secrets Manager.
+- Never expose MongoDB credentials in frontend code.
+- Restrict CORS to approved frontend origins.
+- Apply API rate limiting.
+- Use HTTPS for all production traffic.
+- Apply least-privilege IAM permissions.
+- Restrict EC2 security groups to necessary traffic.
+- Validate and sanitize incoming API requests.
+- Never store payment card details directly in the application.
+
+## 📈 Future Enhancements
+
+- Dockerize all microservices.
+- Deploy services using Amazon ECS or EKS.
+- Implement CI/CD using GitHub Actions or Jenkins.
+- Integrate Redis for caching.
+- Introduce asynchronous communication using Amazon SQS or EventBridge.
+- Add centralized monitoring using Prometheus and Grafana.
+- Integrate AWS CloudWatch logging.
+- Implement automated testing and API documentation.
+- Add infrastructure provisioning using Terraform.
+
+## 🎓 Learning Outcomes
+
+This project demonstrates practical experience with:
+
+- Full-stack application development.
+- Microservices architecture.
+- REST API development.
+- API Gateway design.
+- JWT authentication and RBAC.
+- MongoDB database management.
+- AWS cloud deployment.
+- Serverless application development.
+- Frontend hosting with S3 and CloudFront.
+- Backend process management with PM2.
+
+## 👨‍💻 Author
+
+**Your Name**
+
+Cloud | DevOps | Full-Stack Development
+
+GitHub: https://github.com/YOUR_USERNAME
 
 ---
 
-## 🔑 Default Credentials & Accounts
+⭐ If you find this project useful, consider giving the repository a star!
 
-- **Customer Demo Account**:
-  - Email: `elena@example.com`
-  - Password: `customerpassword123`
-- **Admin Demo Account**:
-  - Email: `admin@shopitry.com`
-  - Password: `adminpassword123`
-
----
-
-## 📘 Production Deployment Guide
-
-For step-by-step instructions on deploying **ShopiTry** to AWS S3, CloudFront, EC2, Lambda, and MongoDB Atlas (`edublitz`), please see [DEPLOYMENT.md](file:///Users/shubhamkalsait/claude-projects/development/placement-project/DEPLOYMENT.md).
